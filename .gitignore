@@ -55,3 +55,7 @@ CinematicShipCombat
 
 # Optional eslint cache
 .eslintcache
+
+# Playwright
+test-results/
+playwright-report/

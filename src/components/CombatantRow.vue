@@ -204,6 +204,8 @@ const hasExpandableDetails = computed(() => {
     <!-- Desktop Layout -->
     <div
       class="hidden lg:grid gap-2 p-2 items-center rounded-md transition-all duration-150 bg-surface hover:bg-elevated"
+      data-testid="combatant-row"
+      :data-combatant-name="combatant.name"
       :class="{
         'bg-accent/15 border-l-3 border-l-accent': isCurrent,
         'opacity-50 bg-danger/10': combatant.isDead,
