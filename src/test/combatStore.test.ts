@@ -385,6 +385,19 @@ describe('combatStore', () => {
       expect(data.combatants[0].conditions).toEqual([{ name: 'marked', value: undefined }])
     })
 
+    it('includes HP for players but never for enemies in buildPlayerData', () => {
+      const poppy = store.state.combat!.combatants[0]
+      poppy.currentHP = 40
+      poppy.tempHP = 5
+      store.state.combat!.combatants.push({ ...poppy, id: 'enemy-1', name: 'Ogre', isPlayer: false, currentHP: 99, maxHP: 120, tempHP: 0 } as any)
+      const data = buildPlayerData(store.state.combat)
+      const player = data.combatants.find(c => c.name === poppy.name)!
+      const enemy = data.combatants.find(c => c.name === 'Ogre')!
+      expect(player.hp).toEqual({ current: 40, max: poppy.maxHP, temp: 5 })
+      expect(enemy.hp).toBeUndefined()
+      expect(JSON.stringify(enemy)).not.toContain('120')
+    })
+
     it('dedupes custom conditions by name (subsequent add updates value)', () => {
       const poppy = store.state.combat!.combatants[0]
       store.addCondition(poppy.id, 'aim', 1)

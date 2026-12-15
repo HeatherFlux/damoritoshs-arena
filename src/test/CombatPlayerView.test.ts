@@ -96,4 +96,15 @@ describe('CombatPlayerView', () => {
     expect(html).not.toContain('currentHP')
     expect(html).not.toContain('tempHP')
   })
+
+  it('shows current/max HP and temp HP for player characters only', () => {
+    const data = makeCombatData()
+    data.combatants[0].hp = { current: 18, max: 30, temp: 4 }
+    setPlayerData(data)
+    const wrapper = mount(CombatPlayerView)
+    const hp = wrapper.findAll('[data-testid="player-hp"]')
+    expect(hp).toHaveLength(1)
+    expect(hp[0].text()).toContain('18 / 30 HP')
+    expect(hp[0].text()).toContain('+4 temp')
+  })
 })
