@@ -10,7 +10,7 @@ import { createSyncTransport, isWebSocketSupported, isSyncAvailable, type SyncMe
 const STORAGE_KEY = 'sf2e-combat'
 const SYNC_CHANNEL = 'sf2e-combat-sync'
 
-// Types for player view data (no HP or stats exposed)
+// Types for player view data (HP is exposed for player characters only; never AC/stats or enemy HP)
 export interface CombatPlayerData {
   combatants: {
     name: string
@@ -18,6 +18,8 @@ export interface CombatPlayerData {
     isDead: boolean
     isPlayer: boolean
     isActive: boolean
+    /** Only present for player characters */
+    hp?: { current: number; max: number; temp: number }
   }[]
   round: number
   turn: number
@@ -47,7 +49,7 @@ function initChannel() {
 }
 
 /**
- * Build sanitized player data from a Combat object (no HP/AC exposed).
+ * Build sanitized player data from a Combat object (HP only for player characters, no AC).
  * Used both for broadcasting and for localStorage fallback.
  */
 export function buildPlayerData(combat: Combat | null): CombatPlayerData {
@@ -85,6 +87,7 @@ export function buildPlayerData(combat: Combat | null): CombatPlayerData {
       isDead: c.isDead,
       isPlayer: c.isPlayer,
       isActive: c.isActive,
+      ...(c.isPlayer ? { hp: { current: c.currentHP, max: c.maxHP, temp: c.tempHP || 0 } } : {}),
     })),
     round: combat.round,
     turn: visibleTurn,

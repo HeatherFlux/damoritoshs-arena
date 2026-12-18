@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
         test: {
             environment: 'happy-dom',
             globals: true,
+            exclude: ['**/node_modules/**', 'e2e/**'],
             setupFiles: ['./src/test/setup.ts'],
         },
     };
