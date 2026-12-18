@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, computed, ref, watch } from 'vue'
+import HpBar from './HpBar.vue'
 import { useCombatStore, type CombatPlayerData } from '../../stores/combatStore'
 
 const combatStore = useCombatStore()
@@ -75,13 +76,6 @@ const turn = computed(() => data.value?.turn ?? 0)
 const combatName = computed(() => data.value?.combatName ?? 'Combat')
 const isActive = computed(() => data.value?.isActive ?? false)
 
-function hpClass(hp: { current: number; max: number }) {
-  const ratio = hp.max > 0 ? hp.current / hp.max : 0
-  if (ratio <= 0.25) return 'hp-low'
-  if (ratio <= 0.5) return 'hp-mid'
-  return 'hp-high'
-}
-
 const currentName = computed(() => {
   return combatants.value[turn.value]?.name ?? ''
 })
@@ -154,8 +148,7 @@ const nextName = computed(() => {
           </div>
 
           <div v-if="combatant.isPlayer && combatant.hp" class="init-hp" data-testid="player-hp">
-            <span class="hp-value" :class="hpClass(combatant.hp)">{{ combatant.hp.current }} / {{ combatant.hp.max }} HP</span>
-            <span v-if="combatant.hp.temp > 0" class="hp-temp">+{{ combatant.hp.temp }} temp</span>
+            <HpBar :current="combatant.hp.current" :max="combatant.hp.max" :temp="combatant.hp.temp" />
           </div>
 
           <div class="init-conditions" v-if="combatant.conditions.length > 0">
@@ -396,29 +389,16 @@ const nextName = computed(() => {
 }
 
 .init-hp {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-variant-numeric: tabular-nums;
+  flex: 0 1 32rem;
+  min-width: 0;
 }
 
-.hp-value {
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.hp-high { color: #22c55e; }
-.hp-mid { color: #f59e0b; }
-.hp-low { color: #dc2626; }
-
-.hp-temp {
-  font-size: 0.75rem;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.25rem;
-  font-weight: 500;
+@media (max-width: 640px) {
+  .initiative-list { padding: 0.75rem 0.75rem; }
+  .initiative-row { flex-wrap: wrap; gap: 0.5rem 0.75rem; padding: 0.625rem 0.75rem; }
+  .init-name { flex: 1 1 calc(100% - 40px); }
+  .init-hp { flex: 1 1 100%; padding-left: 36px; display: block; }
+  .combat-header { padding: 1rem; }
 }
 
 .init-conditions {

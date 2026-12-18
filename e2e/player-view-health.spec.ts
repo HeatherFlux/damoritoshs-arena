@@ -115,3 +115,23 @@ test.describe('player view health (GM tab + separate player tab)', () => {
     await expect(player.locator('.initiative-row', { hasText: 'Rust Drone' })).not.toContainText(/HP/)
   })
 })
+
+test.describe('player view HP bar', () => {
+  test('renders a bar that follows HP changes', async ({ context }) => {
+    const { gm, player } = await openGmAndPlayer(context)
+    const bar = playerHp(player, 'Bolt Tanner').locator('.vitals')
+    await expect(bar).toBeVisible()
+    await expect(bar).toHaveClass(/vitals--healthy/)
+    await expect(bar.locator('.vitals__fill')).toHaveCSS('width', /.+/)
+
+    await adjustHp(gm, 'Bolt Tanner', 36, 'damage')
+    await expect(bar).toHaveAttribute('aria-valuenow', '6')
+    await expect(bar).toHaveClass(/vitals--critical/)
+    // Fill eases to ~14% of the track
+    await expect.poll(async () => {
+      const fill = await bar.locator('.vitals__fill').boundingBox()
+      const track = await bar.locator('.vitals__track').boundingBox()
+      return fill && track ? Math.round((fill.width / track.width) * 100) : -1
+    }).toBeLessThan(20)
+  })
+})
